@@ -260,6 +260,21 @@ sonilo_api_key = ""
 # Optional style hint for the generated music, for example: "calm lofi beat".
 # sonilo_bgm_prompt = ""
 
+# Optional Sonilo sound effects mode — independent of the background music
+# source and also off by default. When enabled in the WebUI, the assembled
+# video (without BGM) is uploaded to the Sonilo API to generate a
+# sound-effects track matched to the picture, which is then mixed in at a
+# low volume alongside the voiceover and background music. Generated sound
+# effects are royalty-free (terms apply). It reuses sonilo_api_key /
+# sonilo_base_url / sonilo_timeout_seconds above. Videos longer than 180
+# seconds are skipped and the task continues without sound effects.
+# 可选功能，默认关闭，与背景音乐来源相互独立。开启后会把合成完成的视频
+# （不含背景音乐）上传到 Sonilo API 生成贴合画面的音效，并以较低音量与配音、
+# 背景音乐混合。生成的音效为免版税素材（以条款为准）。共用上方的
+# sonilo_api_key 等配置；视频超过 180 秒时跳过音效，任务继续正常生成。
+# Optional overall description of the desired sound effects.
+# sonilo_sfx_prompt = ""
+
 # -----------------------------------------------------------------------------
 # Cross-platform Publishing / 跨平台发布
 # -----------------------------------------------------------------------------

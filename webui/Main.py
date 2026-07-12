@@ -2350,6 +2350,31 @@ def _render_background_music_settings(params):
         disabled=not params.bgm_type,
     )
 
+    # Sonilo 音效开关：与背景音乐来源相互独立，默认关闭。只有用户主动勾选并
+    # 配置 API Key 后才会生效；未配置 Key 时服务层直接跳过，本次任务降级为
+    # 无音效，不会失败。
+    sonilo_sfx_enabled = st.checkbox(
+        tr("Sonilo Sound Effects"),
+        value=False,
+        key="sonilo_sfx_enabled_checkbox",
+    )
+    params.sfx_type = "sonilo" if sonilo_sfx_enabled else ""
+    if sonilo_sfx_enabled:
+        if params.bgm_type != "sonilo":
+            # 背景音乐已选 Sonilo 时，上方已渲染同一个 API Key 输入框，
+            # 两个功能共用同一个 sonilo_api_key，不再重复渲染。
+            sonilo_api_key = st.text_input(
+                tr("Sonilo API Key"),
+                value=config.app.get("sonilo_api_key", ""),
+                type="password",
+                key="sonilo_api_key_input",
+            )
+            config.app["sonilo_api_key"] = sonilo_api_key.strip()
+        # 第三方上传与授权条款的用户提示：开启音效时始终可见。
+        st.info(tr("Sonilo Sound Effects Notice"))
+        if not sonilo_service.is_enabled():
+            st.warning(tr("Sonilo API Key Required for SFX"))
+
 
 def _render_audio_settings(panel, params):
     """渲染音频设置并返回上传音频与当前配音模式。"""

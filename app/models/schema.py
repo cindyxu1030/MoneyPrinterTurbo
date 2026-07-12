@@ -94,6 +94,10 @@ class VideoParams(BaseModel):
     bgm_type: Optional[str] = "random"
     bgm_file: Optional[str] = ""
     bgm_volume: Optional[float] = 0.2
+    # 可选的音效来源，与背景音乐相互独立："" 表示关闭（默认），
+    # "sonilo" 表示根据视频生成音效（需配置 sonilo_api_key）。
+    sfx_type: Optional[str] = ""
+    sfx_volume: Optional[float] = 0.3
 
     subtitle_enabled: Optional[bool] = True
     subtitle_position: Optional[str] = config.ui.get("subtitle_position", "bottom")  # top, bottom, center, custom

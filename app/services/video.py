@@ -1185,6 +1185,27 @@ def generate_video(
         except Exception as e:
             logger.error(f"failed to add bgm: {str(e)}")
 
+    if getattr(params, "sfx_type", "") == "sonilo":
+        # Sonilo 音效与背景音乐来源相互独立：把同一个无 BGM 的合成视频交给
+        # Sonilo 生成贴合画面的音效轨，失败或未配置 API Key 时返回空串，
+        # 本次任务继续正常出片（无音效）。音效轨与视频时长一致，无需循环，
+        # 只以较低音量叠加进上方已有的混音结果。
+        sfx_file = sonilo.generate_sfx(
+            video_path=video_path,
+            save_path=f"{os.path.splitext(output_file)[0]}-sonilo-sfx.m4a",
+            video_duration=video_clip.duration,
+        )
+        if sfx_file:
+            try:
+                sfx_clip = AudioFileClip(sfx_file).with_effects(
+                    [afx.MultiplyVolume(params.sfx_volume)]
+                )
+                if sfx_clip.duration and sfx_clip.duration > video_clip.duration:
+                    sfx_clip = sfx_clip.with_duration(video_clip.duration)
+                audio_clip = CompositeAudioClip([audio_clip, sfx_clip])
+            except Exception as e:
+                logger.error(f"failed to add sfx: {str(e)}")
+
     video_clip = video_clip.with_audio(audio_clip)
     # 显式沿用输入音频的采样率；如果取不到，再回退到 MoviePy 默认的 44100Hz。
     # 这样可以减少不同运行环境，尤其是 Docker 环境中再次重采样带来的音质波动。
